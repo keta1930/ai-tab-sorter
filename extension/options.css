@@ -71,7 +71,7 @@ label:first-of-type { margin-top: 0; }
 .choice input { margin-top: 4px; accent-color: var(--primary); }
 .choice small { display: block; margin-top: 3px; color: var(--muted); font-weight: 400; }
 
-input[type="text"], input[type="password"], textarea {
+input[type="text"], input[type="url"], input[type="password"], textarea {
   width: 100%;
   border: 1px solid var(--line);
   background: var(--card);
@@ -81,13 +81,13 @@ input[type="text"], input[type="password"], textarea {
   font: inherit;
 }
 
-input:read-only { color: var(--muted); }
-
 textarea { resize: vertical; min-height: 96px; }
 .input-row, .actions { display: flex; gap: 10px; align-items: center; }
 .input-row input { min-width: 0; flex: 1; }
 
 .hint { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
+.intro { margin: 0 0 14px; color: var(--muted); }
+.endpoint-preview { overflow-wrap: anywhere; font-family: "SFMono-Regular", Consolas, monospace; }
 
 button {
   padding: 10px 17px;

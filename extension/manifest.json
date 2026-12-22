@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "AI Tab Sorter",
-  "version": "1.0.1",
-  "description": "一键整理当前窗口的标签页，按域名归集并按语义关系排列。",
+  "version": "1.1.0",
+  "description": "一键按域名和语义整理标签页，支持兼容 OpenAI Chat Completions API 的模型服务。",
   "permissions": [
     "tabs",
     "storage",
@@ -10,6 +10,10 @@
   ],
   "host_permissions": [
     "https://open.bigmodel.cn/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
   ],
   "action": {
     "default_title": "AI Tab Sorter · 点击整理标签页",

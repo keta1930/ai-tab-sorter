@@ -19,6 +19,7 @@
 ## 功能
 
 - **AI 智能排序**。先按域名归集标签页，再根据网页标题和域名分析网站之间的语义关系。
+- **OpenAI Chat Completions API 兼容**。支持自定义 Base URL、API Key 和 Model，可连接云端模型服务及本地部署模型。
 - **本地域名排序**。无需 API Key，直接在浏览器中完成排序。模型请求失败时自动降级。
 - **跨区间归集**。即使网页被新标签页、扩展管理页或已有标签组隔开，同域名的未分组网页仍能集中排列。
 - **保留浏览器状态**。固定标签页保持原位，已有标签组保留成员关系，内部页面和标签组保持相对顺序。
@@ -50,17 +51,28 @@ wslpath -w "$(pwd)/extension"
 
 ## 配置与使用
 
-右键点击工具栏图标，选择「排序设置」。默认采用智谱 GLM 的 OpenAI Chat Completion 兼容接口。
+右键点击工具栏图标，选择「排序设置」。AI 排序使用 OpenAI Chat Completions API 协议，可以使用任何兼容该协议并能返回排序 JSON 的模型服务。默认预填智谱 GLM 配置。
 
 | 配置 | 默认值 |
 | --- | --- |
 | Base URL | `https://open.bigmodel.cn/api/coding/paas/v4` |
 | 模型 | `glm-5.3-flash` |
 
-1. 填入自己的智谱 API Key。
-2. 点击「测试连接」，确认成功后保存设置。
+以下是常见接口地址示例。Model 使用各服务提供的模型 ID。
+
+| 服务 | Base URL |
+| --- | --- |
+| OpenAI | `https://api.openai.com/v1` |
+| DeepSeek | `https://api.deepseek.com` |
+| GLM | `https://open.bigmodel.cn/api/coding/paas/v4` |
+| Ollama（本地） | `http://localhost:11434/v1` |
+
+1. 填写 Base URL、Model 和服务对应的 API Key。本地服务无需认证时可留空。
+2. 点击「测试连接」，首次使用新接口时允许浏览器访问对应地址，确认成功后保存设置。
 3. 选择默认排序方式，按需修改排序偏好。
 4. 左键点击扩展图标，即可整理当前窗口。
+
+Base URL 会自动拼接 `/chat/completions`，也可以填写完整请求地址。切换到不同的服务来源时，请填写该服务对应的 API Key。远程服务建议使用 HTTPS。
 
 右键点击图标并选择「仅按域名整理当前窗口」，可随时执行本地排序。也可以在设置中将其设为默认模式。
 
@@ -76,7 +88,7 @@ wslpath -w "$(pwd)/extension"
 
 ## 隐私
 
-AI 模式会将参与排序的网页标题、域名及归集数量发送至智谱接口。API Key 保存在浏览器本地扩展存储中。使用本地域名排序时无需模型服务。
+AI 模式会将参与排序的网页标题、域名及归集数量发送至你配置的模型接口。API Key 保存在浏览器本地扩展存储中。使用本地域名排序时无需模型服务。
 
 详细数据处理方式见 [隐私说明](PRIVACY.md)。
 

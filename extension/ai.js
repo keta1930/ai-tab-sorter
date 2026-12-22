@@ -1,4 +1,4 @@
-import { API_URL } from "./settings.js";
+import { API_URL, DEFAULT_SETTINGS, chatCompletionsUrl, requiresApiKey } from "./settings.js";
 import { validateDomainOrder } from "./sorter.js";
 
 function parseOrder(content, domains) {
@@ -65,23 +65,31 @@ async function readCompletion(response) {
 
 export async function requestDomainOrder(domains, settings, fetcher = fetch) {
   if (domains.length <= 1) return domains.map(domain => domain.id);
-  if (!settings.apiKey) throw new Error("尚未配置 API Key");
+  const endpoint = chatCompletionsUrl(settings.baseUrl);
+  if (!settings.apiKey && requiresApiKey(settings.baseUrl)) throw new Error("尚未配置 API Key");
+
+  const headers = { "Content-Type": "application/json" };
+  if (settings.apiKey) headers.Authorization = `Bearer ${settings.apiKey}`;
+
+  // Keep the tested defaults for GLM while using the common protocol fields
+  // for other compatible providers, which may reject model-specific options.
+  const glmOptions = endpoint === API_URL && settings.model === DEFAULT_SETTINGS.model
+    ? { reasoning_effort: "low", response_format: { type: "json_object" } }
+    : {};
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 90000);
   try {
-    const response = await fetcher(API_URL, {
+    const response = await fetcher(endpoint, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${settings.apiKey}`
-      },
+      headers,
+      redirect: "error",
+      credentials: "omit",
       signal: controller.signal,
       body: JSON.stringify({
         model: settings.model,
         stream: true,
-        reasoning_effort: "low",
-        response_format: { type: "json_object" },
+        ...glmOptions,
         messages: [
           {
             role: "system",
@@ -99,13 +107,13 @@ export async function requestDomainOrder(domains, settings, fetcher = fetch) {
     });
 
     if (!response.ok) {
-      throw new Error(`GLM 接口返回 HTTP ${response.status}`);
+      throw new Error(`模型接口返回 HTTP ${response.status}`);
     }
 
     return parseOrder(await readCompletion(response), domains);
   } catch (error) {
-    if (controller.signal.aborted) throw new Error("GLM 请求超时");
-    if (error instanceof TypeError) throw new Error("无法连接 GLM 接口");
+    if (controller.signal.aborted) throw new Error("模型请求超时");
+    if (error instanceof TypeError) throw new Error("无法连接模型接口，请检查 Base URL 和网络");
     throw error;
   } finally {
     clearTimeout(timeout);

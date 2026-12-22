@@ -19,6 +19,7 @@ Both recordings use 20 sample tabs across five domains and show the real AI-powe
 ## Features
 
 - **AI-powered sorting.** Collect tabs by domain locally, then use page titles and domains to determine semantic relationships between websites.
+- **OpenAI Chat Completions API compatibility.** Configure your own Base URL, API key, and model to connect to a hosted or locally deployed model service.
 - **Local domain sorting.** Organize tabs directly in the browser without an API key. API failures fall back to local sorting.
 - **Cross-boundary collection.** Collect ungrouped pages from the same domain even when new-tab pages, extension pages, or existing tab groups sit between them.
 - **Preserve browser state.** Pinned tabs stay in place, existing tab groups retain their members, and internal pages and groups keep their relative order.
@@ -50,17 +51,28 @@ wslpath -w "$(pwd)/extension"
 
 ## Configuration and usage
 
-Right-click the toolbar icon and select **排序设置 (Sorting settings)**. The extension currently has a Chinese settings interface and uses the Zhipu GLM OpenAI Chat Completion-compatible endpoint by default.
+Right-click the toolbar icon and select **排序设置 (Sorting settings)**. AI sorting uses the OpenAI Chat Completions API protocol and supports compatible model services that can return a valid sorting JSON object. The Chinese settings interface is prefilled with Zhipu GLM defaults.
 
 | Setting | Default |
 | --- | --- |
 | Base URL | `https://open.bigmodel.cn/api/coding/paas/v4` |
 | Model | `glm-5.3-flash` |
 
-1. Enter your own Zhipu API key.
-2. Click **测试连接 (Test connection)** and save the settings after a successful test.
+Examples of compatible API base URLs are listed below. Use the model ID provided by the chosen service.
+
+| Service | Base URL |
+| --- | --- |
+| OpenAI | `https://api.openai.com/v1` |
+| DeepSeek | `https://api.deepseek.com` |
+| GLM | `https://open.bigmodel.cn/api/coding/paas/v4` |
+| Ollama (local) | `http://localhost:11434/v1` |
+
+1. Enter the Base URL, model ID, and the service's API key. Leave the key blank for local services that require no authentication.
+2. Click **测试连接 (Test connection)**, grant access to the new endpoint when the browser prompts you, and save the settings after a successful test.
 3. Choose the default sorting mode and customize the sorting preference if desired.
 4. Left-click the extension icon to organize the current window.
+
+The extension appends `/chat/completions` to the Base URL. A full Chat Completions URL is also accepted. When switching to a different service origin, enter the corresponding API key. Use HTTPS for remote services.
 
 Right-click the icon and select **仅按域名整理当前窗口 (Sort current window by domain only)** to run local sorting at any time. You can also set it as the default mode.
 
@@ -76,7 +88,7 @@ To update, pull the latest source, update any Windows directory copy, and click 
 
 ## Privacy
 
-AI mode sends the titles, hostnames, and counts of web pages participating in sorting to the Zhipu API. Your API key is stored in browser-local extension storage. Local domain sorting requires no model service.
+AI mode sends the titles, hostnames, and counts of web pages participating in sorting to your configured model API. Your API key is stored in browser-local extension storage. Local domain sorting requires no model service.
 
 For the full data-handling details, see the [privacy notice](PRIVACY.md).
 

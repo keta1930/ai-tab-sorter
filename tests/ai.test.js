@@ -30,6 +30,8 @@ test("requests the expected endpoint and handles streamed JSON over chunk bounda
     assert.equal(init.headers.Authorization, "Bearer test-key");
     const body = JSON.parse(init.body);
     assert.equal(body.model, "glm-5.3-flash");
+    assert.equal(body.reasoning_effort, "low");
+    assert.deepEqual(body.response_format, { type: "json_object" });
     assert.deepEqual(JSON.parse(body.messages[1].content), domains);
     return new Response(stream, { headers: { "content-type": "text/event-stream" } });
   });
@@ -59,4 +61,40 @@ test("single domains do not require a request or a key", async () => {
   });
   assert.deepEqual(result, [1]);
   await assert.rejects(requestDomainOrder(domains, DEFAULT_SETTINGS), /API Key/);
+});
+
+test("uses a configured OpenAI-compatible endpoint and avoids provider-specific parameters", async () => {
+  const configured = {
+    ...DEFAULT_SETTINGS,
+    baseUrl: "https://provider.example/v1",
+    model: "custom-model",
+    apiKey: "custom-key"
+  };
+  const result = await requestDomainOrder(domains, configured, async (url, init) => {
+    assert.equal(url, "https://provider.example/v1/chat/completions");
+    assert.equal(init.headers.Authorization, "Bearer custom-key");
+    assert.equal(init.redirect, "error");
+    assert.equal(init.credentials, "omit");
+    const body = JSON.parse(init.body);
+    assert.equal(body.model, "custom-model");
+    assert.equal(body.stream, true);
+    assert.equal("reasoning_effort" in body, false);
+    assert.equal("response_format" in body, false);
+    return Response.json({ choices: [{ message: { content: '{"order":[2,1]}' } }] });
+  });
+  assert.deepEqual(result, [2, 1]);
+});
+
+test("supports a local service without an API key", async () => {
+  const configured = {
+    ...DEFAULT_SETTINGS,
+    baseUrl: "http://127.0.0.1:11434/v1/chat/completions",
+    model: "local-model"
+  };
+  const result = await requestDomainOrder(domains, configured, async (url, init) => {
+    assert.equal(url, "http://127.0.0.1:11434/v1/chat/completions");
+    assert.equal("Authorization" in init.headers, false);
+    return Response.json({ choices: [{ message: { content: '{"order":[1,2]}' } }] });
+  });
+  assert.deepEqual(result, [1, 2]);
 });

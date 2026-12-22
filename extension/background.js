@@ -1,4 +1,4 @@
-import { readSettings } from "./settings.js";
+import { apiHostPermission, readSettings, requiresApiKey } from "./settings.js";
 import { buildSortPlan, targetTabIds, applyTabOrder } from "./sorter.js";
 import { requestDomainOrder } from "./ai.js";
 
@@ -33,22 +33,24 @@ async function runSort(windowId, forceDomain = false) {
     const canReorderDomains = plan.domains.length > 1;
 
     if (!forceDomain && settings.mode === "ai" && canReorderDomains) {
-      if (!settings.apiKey) {
-        fallback = "尚未配置 API Key";
-      } else {
-        try {
-          await setStatus("AI", "#3759a4", "正在分析标签页的语义关系");
-          // Streaming reasoning may exceed the worker's normal idle interval.
-          keepAlive = setInterval(() => {
-            chrome.runtime.getPlatformInfo().catch(() => {});
-          }, 20000);
-          order = await requestDomainOrder(plan.domains, settings);
-          aiUsed = true;
-        } catch (error) {
-          fallback = error.message;
-        } finally {
-          clearInterval(keepAlive);
+      try {
+        if (!settings.apiKey && requiresApiKey(settings.baseUrl)) {
+          throw new Error("尚未配置 API Key");
         }
+        if (!await chrome.permissions.contains({ origins: [apiHostPermission(settings.baseUrl)] })) {
+          throw new Error("尚未授权访问模型接口，请在设置中保存或测试连接");
+        }
+        await setStatus("AI", "#3759a4", "正在分析标签页的语义关系");
+        // Streaming reasoning may exceed the worker's normal idle interval.
+        keepAlive = setInterval(() => {
+          chrome.runtime.getPlatformInfo().catch(() => {});
+        }, 20000);
+        order = await requestDomainOrder(plan.domains, settings);
+        aiUsed = true;
+      } catch (error) {
+        fallback = error.message;
+      } finally {
+        clearInterval(keepAlive);
       }
     }
 

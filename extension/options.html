@@ -30,20 +30,24 @@
       </fieldset>
 
       <fieldset>
-        <legend>GLM 接口</legend>
+        <legend>OpenAI Chat Completions API</legend>
+        <p class="intro">支持兼容 OpenAI Chat Completions 协议的云端模型服务及本地部署模型，例如 OpenAI、DeepSeek、GLM 和 Ollama。</p>
+
+        <label for="base-url">Base URL</label>
+        <input type="url" id="base-url" name="baseUrl" required maxlength="2000" spellcheck="false" placeholder="https://api.openai.com/v1">
+        <p class="hint">填写服务的 Base URL 或完整的 /chat/completions 地址。首次使用新服务时，浏览器会请求该接口的访问权限。</p>
+        <p class="hint endpoint-preview" id="endpoint-preview"></p>
+
         <label for="api-key">API Key</label>
         <div class="input-row">
-          <input type="password" id="api-key" name="apiKey" autocomplete="off" placeholder="粘贴你的专用 API Key">
+          <input type="password" id="api-key" name="apiKey" autocomplete="off" placeholder="填写服务提供的 API Key（无需认证时留空）">
           <button type="button" id="toggle-key" class="secondary" aria-pressed="false">显示</button>
         </div>
-        <p class="hint">Key 仅保存在当前浏览器的本地扩展存储中。</p>
+        <p class="hint">Key 保存在当前浏览器的本地扩展存储中。切换服务时，请使用对应服务的 Key。</p>
 
-        <label for="model">模型</label>
+        <label for="model">Model（模型名称）</label>
         <input type="text" id="model" name="model" required maxlength="100" spellcheck="false">
-
-        <label for="endpoint">接口地址</label>
-        <input type="text" id="endpoint" readonly spellcheck="false">
-        <p class="hint">智能排序会向智谱发送网页标题和域名。</p>
+        <p class="hint">填写模型服务要求的模型 ID。AI 排序会向所配置的接口发送待排序网页的标题、域名、数量和排序偏好。远程服务建议使用 HTTPS。</p>
       </fieldset>
 
       <fieldset>
