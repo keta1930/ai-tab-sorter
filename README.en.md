@@ -14,7 +14,7 @@ Organize Chrome and Edge tabs in one click. Collect pages from the same domain, 
 
 ![AI Tab Sorter organizing a horizontal Chromium tab strip](assets/demo.gif)
 
-Both recordings use eight sample tabs and show the real AI-powered sorting action in a browser.
+Both recordings use 20 sample tabs across five domains and show the real AI-powered sorting action in a browser.
 
 ## Features
 
