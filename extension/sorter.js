@@ -16,14 +16,11 @@ export function isSortable(tab) {
 export function buildSortPlan(tabs) {
   const snapshot = [...tabs].sort((a, b) => a.index - b.index);
   const domains = new Map();
-  const segments = [];
-  let segment = null;
+  const groups = new Map();
+  const start = snapshot.findIndex(isSortable);
 
   for (const tab of snapshot) {
-    if (!isSortable(tab)) {
-      segment = null;
-      continue;
-    }
+    if (!isSortable(tab)) continue;
 
     const domain = domainOf(tab);
     if (!domains.has(domain)) {
@@ -43,15 +40,11 @@ export function buildSortPlan(tabs) {
       entry.titles.push(title);
     }
 
-    if (!segment) {
-      segment = { start: tab.index, groups: new Map() };
-      segments.push(segment);
-    }
-    if (!segment.groups.has(entry.id)) segment.groups.set(entry.id, []);
-    segment.groups.get(entry.id).push(tab.id);
+    if (!groups.has(entry.id)) groups.set(entry.id, []);
+    groups.get(entry.id).push(tab.id);
   }
 
-  return { snapshot, domains: [...domains.values()], segments };
+  return { snapshot, domains: [...domains.values()], groups, start };
 }
 
 export function validateDomainOrder(order, domains) {
@@ -69,13 +62,16 @@ export function validateDomainOrder(order, domains) {
 
 export function targetTabIds(plan, domainOrder) {
   validateDomainOrder(domainOrder, plan.domains);
-  const target = plan.snapshot.map(tab => tab.id);
+  if (plan.start === -1) return plan.snapshot.map(tab => tab.id);
 
-  for (const segment of plan.segments) {
-    const sorted = domainOrder.flatMap(id => segment.groups.get(id) || []);
-    target.splice(segment.start, sorted.length, ...sorted);
-  }
-  return target;
+  // Put every ungrouped web tab into one contiguous block. Protected tabs
+  // keep their relative order and are shifted only by moves of web tabs.
+  const prefix = plan.snapshot.slice(0, plan.start).map(tab => tab.id);
+  const sorted = domainOrder.flatMap(id => plan.groups.get(id));
+  const remaining = plan.snapshot.slice(plan.start)
+    .filter(tab => !isSortable(tab))
+    .map(tab => tab.id);
+  return [...prefix, ...sorted, ...remaining];
 }
 
 function sameTabs(expected, actual) {
@@ -105,7 +101,9 @@ export async function applyTabOrder(tabsApi, windowId, snapshot, target) {
   for (let index = 0; index < target.length; index += 1) {
     if (expected[index].id === target[index]) continue;
     const from = expected.findIndex(tab => tab.id === target[index]);
-    if (from < index || !isSortable(expected[from]) || !isSortable(expected[index])) {
+    const groupId = expected[index].groupId ?? -1;
+    const splitsGroup = groupId !== -1 && expected[index - 1]?.groupId === groupId;
+    if (from < index || !isSortable(expected[from]) || expected[index].pinned || splitsGroup) {
       throw new Error("目标顺序会影响固定标签页或已有标签组");
     }
 

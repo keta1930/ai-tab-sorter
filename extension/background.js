@@ -29,8 +29,8 @@ async function runSort(windowId, forceDomain = false) {
     let fallback = "";
     let aiUsed = false;
 
-    // No network call is needed if every sortable segment has just one domain.
-    const canReorderDomains = plan.segments.some(segment => segment.groups.size > 1);
+    // A single domain can be collected locally without asking the model.
+    const canReorderDomains = plan.domains.length > 1;
 
     if (!forceDomain && settings.mode === "ai" && canReorderDomains) {
       if (!settings.apiKey) {

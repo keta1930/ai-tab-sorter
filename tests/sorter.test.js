@@ -53,7 +53,7 @@ test("reordering groups each domain and keeps the order within domains", async (
   assert.equal(await applyTabOrder(api, 1, await api.query(), target), 0);
 });
 
-test("fixed tabs, existing groups, internal pages are preserved as boundaries", async () => {
+test("domain groups cross internal pages and existing groups without changing protected tabs", async () => {
   const tabs = tabsFor([
     { url: "https://a.example/pin", pinned: true },
     "https://a.example/1", "https://b.example/1", "https://a.example/2",
@@ -65,10 +65,39 @@ test("fixed tabs, existing groups, internal pages are preserved as boundaries", 
   ]);
   const plan = buildSortPlan(tabs);
   const target = targetTabIds(plan, [3, 2, 1]);
-  assert.deepEqual(target, [1, 3, 2, 4, 5, 6, 7, 8, 9, 11, 10, 12]);
+  assert.deepEqual(target, [1, 11, 3, 7, 2, 4, 8, 10, 12, 5, 6, 9]);
+  const api = fakeTabs(tabs);
+  await applyTabOrder(api, 1, plan.snapshot, target);
+  const actual = await api.query();
+  assert.deepEqual(actual.map(tab => tab.id), target);
+  assert.deepEqual(actual.filter(tab => tab.groupId === 7).map(tab => tab.id), [5, 6]);
+  assert.equal(actual[0].pinned, true);
+});
+
+test("new GitHub tabs collect with old ones across a Chrome internal page", async () => {
+  const tabs = tabsFor([
+    "https://github.com/old", "chrome://newtab/", "chrome://extensions/",
+    "https://github.com/new"
+  ]);
+  const plan = buildSortPlan(tabs);
+  const target = targetTabIds(plan, [1]);
+  assert.deepEqual(target, [1, 4, 2, 3]);
   const api = fakeTabs(tabs);
   await applyTabOrder(api, 1, plan.snapshot, target);
   assert.deepEqual((await api.query()).map(tab => tab.id), target);
+});
+
+test("a leading existing group stays intact while later web tabs are collected", async () => {
+  const tabs = tabsFor([
+    { url: "https://group.example/1", groupId: 7 },
+    { url: "https://group.example/2", groupId: 7 },
+    "https://a.example/1", "chrome://newtab/", "https://a.example/2"
+  ]);
+  const plan = buildSortPlan(tabs);
+  const target = targetTabIds(plan, [1]);
+  const api = fakeTabs(tabs);
+  await applyTabOrder(api, 1, plan.snapshot, target);
+  assert.deepEqual((await api.query()).map(tab => tab.id), [1, 2, 3, 5, 4]);
 });
 
 test("invalid AI orders cannot influence physical tabs", () => {
