@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Tab Sorter 设置</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main>
+    <header class="page-heading">
+      <img src="icons/icon48.png" width="44" height="44" alt="">
+      <div>
+        <h1>AI Tab Sorter</h1>
+        <p>当前窗口的标签页排序设置</p>
+      </div>
+    </header>
+
+    <form id="settings-form">
+      <fieldset>
+        <legend>默认排序方式</legend>
+        <label class="choice">
+          <input type="radio" name="mode" value="ai" checked>
+          <span><strong>AI 智能排序</strong><small>同域名归集后，按主题和任务排列。</small></span>
+        </label>
+        <label class="choice">
+          <input type="radio" name="mode" value="domain">
+          <span><strong>仅按域名排序</strong><small>在本机完成排序，无需调用模型。</small></span>
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend>GLM 接口</legend>
+        <label for="api-key">API Key</label>
+        <div class="input-row">
+          <input type="password" id="api-key" name="apiKey" autocomplete="off" placeholder="粘贴你的专用 API Key">
+          <button type="button" id="toggle-key" class="secondary" aria-pressed="false">显示</button>
+        </div>
+        <p class="hint">Key 仅保存在当前浏览器的本地扩展存储中。</p>
+
+        <label for="model">模型</label>
+        <input type="text" id="model" name="model" required maxlength="100" spellcheck="false">
+
+        <label for="endpoint">接口地址</label>
+        <input type="text" id="endpoint" readonly spellcheck="false">
+        <p class="hint">智能排序会向智谱发送网页标题和域名。</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>排序偏好</legend>
+        <label for="sort-rule">告诉模型你希望如何排列标签页</label>
+        <textarea id="sort-rule" name="sortRule" rows="4" maxlength="2000" required></textarea>
+      </fieldset>
+
+      <div class="actions">
+        <button type="submit" id="save">保存设置</button>
+        <button type="button" id="test" class="secondary">测试连接</button>
+      </div>
+      <p id="status" role="status" aria-live="polite"></p>
+    </form>
+  </main>
+  <script type="module" src="options.js"></script>
+</body>
+</html>
