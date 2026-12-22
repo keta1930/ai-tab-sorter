@@ -4,9 +4,17 @@
 
 Organize Chrome and Edge tabs in one click. Collect pages from the same domain, then use an LLM to arrange related websites by topic and task.
 
-![AI Tab Sorter organizing tabs with one click](assets/demo.gif)
+## Demo
 
-The recording uses eight sample tabs in an isolated Chromium instance and shows the real extension sorting action.
+**Vertical tab layout**
+
+![AI Tab Sorter organizing a vertical Chrome tab strip](assets/demo-vertical.gif)
+
+**Horizontal tab layout**
+
+![AI Tab Sorter organizing a horizontal Chromium tab strip](assets/demo.gif)
+
+Both recordings use eight sample tabs and show the real AI-powered sorting action in a browser.
 
 ## Features
 

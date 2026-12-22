@@ -4,9 +4,17 @@
 
 一键整理 Chrome / Edge 标签页。自动将同一域名的网页归集在一起，并借助大模型按任务和主题排列不同网站。
 
-![AI Tab Sorter 一键整理标签页演示](assets/demo.gif)
+## 演示
 
-演示使用独立 Chromium 实例中的八个示例标签页，展示真实扩展排序过程。
+**纵向标签栏（列式）**
+
+![AI Tab Sorter 在 Chrome 纵向标签栏中整理网页](assets/demo-vertical.gif)
+
+**横向标签栏（行式）**
+
+![AI Tab Sorter 在 Chromium 横向标签栏中整理网页](assets/demo.gif)
+
+两段演示均使用八个示例标签页，录制真实浏览器中的 AI 排序过程。
 
 ## 功能
 
