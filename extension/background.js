@@ -1,8 +1,9 @@
 import { apiHostPermission, readSettings, requiresApiKey } from "./settings.js";
 import { buildSortPlan, targetTabIds, applyTabOrder } from "./sorter.js";
 import { requestDomainOrder } from "./ai.js";
+import { closeSameDomainTabs } from "./tab-actions.js";
 
-let sorting = false;
+let operationInProgress = false;
 let badgeTimer;
 
 async function setStatus(text, color, title, clearAfter = 0) {
@@ -16,8 +17,8 @@ async function setStatus(text, color, title, clearAfter = 0) {
 }
 
 async function runSort(windowId, forceDomain = false) {
-  if (sorting) return;
-  sorting = true;
+  if (operationInProgress) return;
+  operationInProgress = true;
   let keepAlive;
 
   try {
@@ -69,7 +70,22 @@ async function runSort(windowId, forceDomain = false) {
     await setStatus("ERR", "#c03939", error.message || "排序失败，请重试", 5000);
   } finally {
     clearInterval(keepAlive);
-    sorting = false;
+    operationInProgress = false;
+  }
+}
+
+async function closeDomain(tab) {
+  if (operationInProgress) return;
+  operationInProgress = true;
+  try {
+    if (!tab) [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+    const { domain, count } = await closeSameDomainTabs(chrome.tabs, tab);
+    const message = count > 0 ? `已关闭 ${domain} 的 ${count} 个标签页` : `没有可关闭的 ${domain} 标签页`;
+    await setStatus("OK", "#16805a", message, 2500);
+  } catch (error) {
+    await setStatus("ERR", "#c03939", error.message || "关闭标签页失败，请重试", 5000);
+  } finally {
+    operationInProgress = false;
   }
 }
 
@@ -84,6 +100,21 @@ chrome.runtime.onInstalled.addListener(() => {
       title: "仅按域名整理当前窗口",
       contexts: ["action"]
     });
+    const closeTitle = "关闭同域名全部标签页（保留固定页）";
+    chrome.contextMenus.create({
+      id: "close-same-domain",
+      title: closeTitle,
+      contexts: ["action", "page"]
+    });
+    // Chrome 150 added the tab-strip context menu. The other entry remains
+    // available on browsers without this context.
+    if (chrome.contextMenus.ContextType?.TAB) {
+      chrome.contextMenus.create({
+        id: "close-same-domain-tab",
+        title: closeTitle,
+        contexts: ["tab"]
+      }, () => { void chrome.runtime.lastError; });
+    }
     chrome.contextMenus.create({
       id: "settings",
       title: "排序设置",
@@ -94,5 +125,10 @@ chrome.runtime.onInstalled.addListener(() => {
 
 chrome.contextMenus.onClicked.addListener((info, tab) => {
   if (info.menuItemId === "sort-domain" && tab) void runSort(tab.windowId, true);
+  if (["close-same-domain", "close-same-domain-tab"].includes(info.menuItemId) && tab) void closeDomain(tab);
   if (info.menuItemId === "settings") void chrome.runtime.openOptionsPage();
+});
+
+chrome.commands.onCommand.addListener((command, tab) => {
+  if (command === "close-same-domain") void closeDomain(tab);
 });

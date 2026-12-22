@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "AI Tab Sorter",
-  "version": "1.1.0",
-  "description": "一键按域名和语义整理标签页，支持兼容 OpenAI Chat Completions API 的模型服务。",
+  "version": "1.2.0",
+  "description": "一键按域名和语义整理标签页，批量关闭同域名网页，支持 OpenAI Chat Completions API。",
   "permissions": [
     "tabs",
     "storage",
@@ -27,6 +27,11 @@
   "background": {
     "service_worker": "background.js",
     "type": "module"
+  },
+  "commands": {
+    "close-same-domain": {
+      "description": "关闭当前窗口同域名的全部未固定标签页"
+    }
   },
   "options_ui": {
     "page": "options.html",

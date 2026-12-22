@@ -21,6 +21,7 @@ Both recordings use 20 sample tabs across five domains and show the real AI-powe
 - **AI-powered sorting.** Collect tabs by domain locally, then use page titles and domains to determine semantic relationships between websites.
 - **OpenAI Chat Completions API compatibility.** Configure your own Base URL, API key, and model to connect to a hosted or locally deployed model service.
 - **Local domain sorting.** Organize tabs directly in the browser without an API key. API failures fall back to local sorting.
+- **Bulk close by domain.** Right-click a web tab to close all unpinned tabs from its domain in the current window.
 - **Cross-boundary collection.** Collect ungrouped pages from the same domain even when new-tab pages, extension pages, or existing tab groups sit between them.
 - **Preserve browser state.** Pinned tabs stay in place, existing tab groups retain their members, and internal pages and groups keep their relative order.
 - **Custom sorting preferences.** Prioritize work and development documentation, followed by references and entertainment, or define your own preference.
@@ -75,6 +76,12 @@ Examples of compatible API base URLs are listed below. Use the model ID provided
 The extension appends `/chat/completions` to the Base URL. A full Chat Completions URL is also accepted. When switching to a different service origin, enter the corresponding API key. Use HTTPS for remote services.
 
 Right-click the icon and select **仅按域名整理当前窗口 (Sort current window by domain only)** to run local sorting at any time. You can also set it as the default mode.
+
+### Bulk close tabs from the same domain
+
+On Chrome 150 or newer, right-click a web tab in the tab strip and choose **关闭同域名全部标签页（保留固定页） (Close all tabs from this domain, keep pinned tabs)**. For example, using this action on an arXiv tab closes all unpinned arXiv tabs in the current window.
+
+The same action is available from the web page or toolbar-icon context menu. You can assign a shortcut at `chrome://extensions/shortcuts`. Bulk closing runs locally and applies to all matching unpinned tabs in the current window, including matching tabs inside existing groups.
 
 | Toolbar badge | Meaning |
 | --- | --- |
